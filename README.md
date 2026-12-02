@@ -1,10 +1,12 @@
-# dsh-autoloop-office
+# dsh-autoloop-agent-gui
 
 **中文** · [English](README.en.md)
 
-**把本机 Agent 的执行状态画成一间能点的像素办公室。** 谁在执行、谁在排队、谁卡在一张待确认卡片上，扫一眼房间就知道；点角色看它的执行记录和这一轮的时间线，运行中的还能直接停。
+**把 agent-autoloop 里 Agent 的执行状态画成一间能点的像素办公室。** 谁在执行、谁在排队、谁卡在一张待确认卡片上，扫一眼房间就知道；点角色看它的执行记录和这一轮的时间线，运行中的还能直接停。
 
 ![像素办公室与 Agent 详情](screenshots/office.png)
+
+> 这是 [**KKKKhazix/agent-autoloop**](https://github.com/KKKKhazix/agent-autoloop) 在 DeepSeek Harness 上的前端实现。上游刻意「**没有后台界面**」——需要你拍板时把卡片推到飞书、钉钉、企微、Slack、Discord 或桌面通知，想看全局进展就敲一行命令。这个插件把那部分补成图形面板：不改变 agent-autoloop 的任何行为，只是换个角度看同一份状态。
 
 ## 它解决什么问题
 
@@ -27,7 +29,7 @@
 
 ## 需要什么
 
-面板本身不存数据，它读的是**同机**运行的 Agent AutoLoop Hub：
+先有一台跑着 **agent-autoloop** 的机器（`agent-autoloop` 装好后 Hub 默认在本机 `127.0.0.1:3350`）。面板本身不存数据，只读它：
 
 - Hub 地址与 owner 密钥来自本机配置 `~/.agent-autoloop/config.json`（`url` 与 `owner`），用 `AGENT_AUTOLOOP_HOME` 可以指到别的配置目录。
 - 只支持回环地址：默认 `http://127.0.0.1:3350`，也接受 `localhost` 与 `[::1]`；带用户名、密码、查询串或 hash 的地址会被拒绝。
@@ -38,7 +40,7 @@
 
 两个半边：
 
-- **宿主侧**（`index.js`）注册四条只对本机界面开放的路由，用配置里的 owner 密钥去问 Hub，再把响应裁成界面用得上的字段：`/api/autoloop-office/state`、`timeline?id=`、`completed`、`stop`（POST）。轮次、卡片按暂停状态过滤；停止请求会先按「属于这个 Agent 且仍在运行」筛一遍，不合格的直接跳过。
+- **宿主侧**（`index.js`）注册四条只对本机界面开放的路由，用配置里的 owner 密钥去问 Hub，再把响应裁成界面用得上的字段：`/api/autoloop-agent-gui/state`、`timeline?id=`、`completed`、`stop`（POST）。轮次、卡片按暂停状态过滤；停止请求会先按「属于这个 Agent 且仍在运行」筛一遍，不合格的直接跳过。
 - **界面侧**（`client.js`）往 `sidebar.panellist` 和 `main` 两个槽注册，面板是一个 shadow DOM 自定义元素。房间背景和角色精灵都编译进产物里，不发外部请求。
 
 时间线来自 Hub 的 `/v1/runs/:id/why`，插件把其中的状态变更翻译成一行行事件。
@@ -48,7 +50,7 @@
 ### 手动安装
 
 ```bash
-dsh plugin --profile desktop add link:/path/to/dsh-autoloop-office
+dsh plugin --profile desktop add link:/path/to/dsh-autoloop-agent-gui
 ```
 
 装好后宿主侧即时生效；界面侧要刷新一次（`⌘R`）或重启 DSH，左侧才会出现入口。

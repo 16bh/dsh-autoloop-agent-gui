@@ -1,10 +1,12 @@
-# dsh-autoloop-office
+# dsh-autoloop-agent-gui
 
 [中文](README.md) · **English**
 
-**A pixel office that shows what your local agents are doing.** Who is running, who is queued, who is stuck on a card waiting for an answer — one glance at the room. Click a character to read its runs and the timeline of the current one; running jobs can be stopped from the panel.
+**A pixel office that shows what [agent-autoloop](https://github.com/KKKKhazix/agent-autoloop) agents are doing.** Who is running, who is queued, who is stuck on a card waiting for an answer — one glance at the room. Click a character to read its runs and the timeline of the current one; running jobs can be stopped from the panel.
 
 ![Pixel office with agent detail](screenshots/office.png)
+
+> This is the DeepSeek Harness front end for [**KKKKhazix/agent-autoloop**](https://github.com/KKKKhazix/agent-autoloop). That project deliberately ships **without a dashboard**: it pushes a card to Feishu, DingTalk, WeCom, Slack, Discord or a desktop notification when it needs a decision, and you run one CLI command to see overall progress. This plugin fills that gap with a visual panel — it changes nothing about how agent-autoloop works, it just adds another view of the same state.
 
 ## Why
 
@@ -27,7 +29,7 @@ This panel compresses the hub state into a top-down room. Every agent is a chara
 
 ## Requirements
 
-The panel stores nothing; it reads a **local** Agent AutoLoop Hub:
+First, a machine running **agent-autoloop** — once installed, its hub listens on `127.0.0.1:3350`. The panel stores nothing and only reads from it:
 
 - The hub URL and owner key come from `~/.agent-autoloop/config.json` (`url` and `owner`). `AGENT_AUTOLOOP_HOME` points at a different config directory.
 - Loopback only: `http://127.0.0.1:3350` by default, `localhost` and `[::1]` accepted. Addresses with credentials, a query string or a hash are rejected.
@@ -38,7 +40,7 @@ The panel stores nothing; it reads a **local** Agent AutoLoop Hub:
 
 Two halves:
 
-- **Host** (`index.js`) registers four routes reachable only from the local UI and asks the hub with the configured owner key, trimming each response to the fields the panel needs: `/api/autoloop-office/state`, `timeline?id=`, `completed` and `stop` (POST). Runs and cards of paused rules are filtered out, and a stop request is re-checked against "still claimed by this agent" before it is forwarded.
+- **Host** (`index.js`) registers four routes reachable only from the local UI and asks the hub with the configured owner key, trimming each response to the fields the panel needs: `/api/autoloop-agent-gui/state`, `timeline?id=`, `completed` and `stop` (POST). Runs and cards of paused rules are filtered out, and a stop request is re-checked against "still claimed by this agent" before it is forwarded.
 - **Client** (`client.js`) registers into the `sidebar.panellist` and `main` slots as a shadow-DOM custom element. The room background and character sprites are compiled into the bundle, so the panel makes no external requests.
 
 The timeline comes from the hub's `/v1/runs/:id/why`; the plugin turns the state changes in it into one line per event.
@@ -48,7 +50,7 @@ The timeline comes from the hub's `/v1/runs/:id/why`; the plugin turns the state
 ### From source
 
 ```bash
-dsh plugin --profile desktop add link:/path/to/dsh-autoloop-office
+dsh plugin --profile desktop add link:/path/to/dsh-autoloop-agent-gui
 ```
 
 The host half takes effect right away; reload the UI (`⌘R`) or restart DSH and the entry shows up in the sidebar.

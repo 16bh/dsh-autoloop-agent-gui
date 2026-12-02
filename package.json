@@ -1,22 +1,23 @@
 {
-  "name": "dsh-autoloop-office",
+  "name": "dsh-autoloop-agent-gui",
   "version": "0.2.4",
-  "description": "DeepSeek Harness 的 AutoLoop 像素办公室：把本机 Agent 的排队、执行、待确认状态画成一个能点的房间",
+  "description": "agent-autoloop 的 DSH 图形面板：把本机 Agent 的排队、执行、待确认状态画成一间能点的像素办公室",
   "type": "module",
   "license": "MIT",
   "keywords": [
     "dsh",
     "dsh-plugin",
     "deepseek-harness",
+    "agent-autoloop",
     "autoloop",
     "agents",
     "dashboard"
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/16bh/dsh-autoloop-office.git"
+    "url": "git+https://github.com/16bh/dsh-autoloop-agent-gui.git"
   },
-  "homepage": "https://github.com/16bh/dsh-autoloop-office",
+  "homepage": "https://github.com/16bh/dsh-autoloop-agent-gui",
   "engines": {
     "dsh": ">=0.2.2-rc.5",
     "node": ">=20"

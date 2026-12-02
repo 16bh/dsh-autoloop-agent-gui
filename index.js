@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 
-export const name = 'dsh-autoloop-office'
+export const name = 'dsh-autoloop-agent-gui'
 export const inject = ['connection']
 
 class OfficeError extends Error {
@@ -222,7 +222,7 @@ function json(body, status = 200) {
 export function apply(ctx) {
   const registry = ctx.connection.fetch
   for (const [endpoint, method] of [['state', 'GET'], ['timeline', 'GET'], ['completed', 'GET'], ['stop', 'POST']]) {
-    const path = '/api/autoloop-office/' + endpoint
+    const path = '/api/autoloop-agent-gui/' + endpoint
     ctx.effect(() => registry.register({
       path,
       methods: [method],

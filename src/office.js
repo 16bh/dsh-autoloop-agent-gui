@@ -1,7 +1,7 @@
 (() => {
-  const panelId = 'dsh-autoloop-office'
-  const tag = 'dsh-autoloop-office-panel'
-  const nameplateKey = 'dsh-autoloop-office:show-nameplates'
+  const panelId = 'dsh-autoloop-agent-gui'
+  const tag = 'dsh-autoloop-agent-gui-panel'
+  const nameplateKey = 'dsh-autoloop-agent-gui:show-nameplates'
   const art = ASSET_DATA
 
   const states = {
@@ -207,7 +207,7 @@ LIVE_METHODS
 
   if (window.__ModuleLoader__) {
     window.__ModuleLoader__.load({
-      id: 'dsh-autoloop-office',
+      id: 'dsh-autoloop-agent-gui',
       factory(require) {
         const h = require('react').createElement
         return {
