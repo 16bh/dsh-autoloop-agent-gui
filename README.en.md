@@ -76,6 +76,16 @@ It reads `src/assets.json` (image payloads, committed) and the js/css/html in `s
 - If the hub recorded no events for a run, the timeline is empty.
 - The UI is in Chinese, and times are always displayed in Asia/Shanghai.
 
+## Credits
+
+- The plugin uses the public Agent AutoLoop Hub HTTP API to read status and run timelines and to request that a run stop. [Agent AutoLoop](https://github.com/KKKKhazix/agent-autoloop)
+- The plugin runs on DeepSeek Harness and uses its plugin loader and UI slots. [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)
+- Minggnim-jpg's plugin served as a reference for integrating the panel into the DSH sidebar and connecting to the Hub from the host. [dsh-autoloop](https://github.com/Minggnim-jpg/dsh-autoloop)
+- Star Office UI inspired the pixel office as a way to display agent status. [Star Office UI](https://github.com/ringhyacinth/Star-Office-UI)
+- Pixel Agents inspired the use of character animations and speech bubbles to signal agent activity. [Pixel Agents](https://github.com/pixel-agents-hq/pixel-agents)
+
+The office background and character sprites in this repository were generated with AI specifically for this project; the released package contains no artwork from any of the projects above. Star Office UI is MIT for its code, but its [art assets are non-commercial](https://github.com/ringhyacinth/Star-Office-UI#-美术资产与开源许可), so none of them are reused here.
+
 ## License
 
 MIT

@@ -76,6 +76,16 @@ npm run build:client
 - Hub 没记这轮的事件，时间线就是空的。
 - 界面是中文的，时间固定按北京时间显示。
 
+## 致谢与来源
+
+- 插件使用 Agent AutoLoop Hub 的公开 HTTP API 读取状态和执行时间线，并提交停止请求。[Agent AutoLoop](https://github.com/KKKKhazix/agent-autoloop)
+- 插件运行在 DeepSeek Harness 上，使用宿主的插件加载机制和界面插槽。[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)
+- DSH 面板的接入参考了 Minggnim-jpg 的插件，尤其是侧栏入口和宿主侧访问 Hub 的方式。[dsh-autoloop](https://github.com/Minggnim-jpg/dsh-autoloop)
+- 用像素办公室呈现 Agent 状态的设计受到 Star Office UI 启发。[Star Office UI](https://github.com/ringhyacinth/Star-Office-UI)
+- 用角色动作和头顶气泡提示 Agent 活动的交互受到 Pixel Agents 启发。[Pixel Agents](https://github.com/pixel-agents-hq/pixel-agents)
+
+仓库内的办公室背景和角色精灵由本项目使用 AI 单独生成，发布包不包含上述项目的任何美术资源。Star Office UI 的代码是 MIT，但[美术资产禁止商用](https://github.com/ringhyacinth/Star-Office-UI#-美术资产与开源许可)，所以那部分素材不能借用。
+
 ## License
 
 MIT
