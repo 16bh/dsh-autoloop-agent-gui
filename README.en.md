@@ -18,6 +18,7 @@ This panel compresses the hub state into a top-down room. Every agent is a chara
 
 - **Two ways in**: click a character in the room or a row in the list. The first four agents sit at desks, five to nineteen stand around the room, more than that lay out on a grid with horizontal scrolling.
 - **States at a glance**: running, queued, waiting for an answer, idle, retrying, unknown, stopping, offline, rate limited. An agent holding a pending question gets a `?` bubble; the card expands to its full text.
+- **Handle cards**: select “处理” on a question to reply with a choice, text, or both. Mark notices handled directly on the card and add a note there if needed.
 - **Two lists in the sidebar**: agents by default, switchable to rules, where each rule shows its name, owning agent, trigger (a schedule or event types) and next run time. Paused rules stay hidden there too.
 - **Five numbers on top**: running / waiting / queued / unknown / done today. Each one opens the matching list — cards for waiting, runs for the rest. "Done today" pages back through the hub history to collect the whole day, with every entry opened by default and collapsible from its title.
 - **Runs and timeline**: when an agent runs several jobs at once, a switcher appears in the detail panel. The timeline strings one run together from "queued", "claimed by the runner", "execution started" through "session updated".
@@ -30,7 +31,7 @@ This panel compresses the hub state into a top-down room. Every agent is a chara
 
 ## Requirements
 
-First, a machine running **agent-autoloop** — once installed, its hub listens on `127.0.0.1:3350`. The panel stores nothing and only reads from it:
+First, a machine running **agent-autoloop** — once installed, its hub listens on `127.0.0.1:3350`. The panel reads status and submits actions through the local hub:
 
 - The hub URL and owner key come from `~/.agent-autoloop/config.json` (`url` and `owner`). `AGENT_AUTOLOOP_HOME` points at a different config directory.
 - Loopback only: `http://127.0.0.1:3350` by default, `localhost` and `[::1]` accepted. Addresses with credentials, a query string or a hash are rejected.
@@ -41,7 +42,7 @@ First, a machine running **agent-autoloop** — once installed, its hub listens 
 
 Two halves:
 
-- **Host** (`index.js`) registers four routes reachable only from the local UI and asks the hub with the configured owner key, trimming each response to the fields the panel needs: `/api/autoloop-agent-gui/state`, `timeline?id=`, `completed` and `stop` (POST). Runs and cards of paused rules are filtered out, and a stop request is re-checked against "still claimed by this agent" before it is forwarded.
+- **Host** (`index.js`) registers five routes reachable only from the local UI and asks the hub with the configured owner key, trimming each response to the fields the panel needs: `/api/autoloop-agent-gui/state`, `timeline?id=`, `completed`, `stop` and `answer` (POST). Runs and cards of paused rules are filtered out, and a stop request is re-checked against "still claimed by this agent" before it is forwarded.
 - **Client** (`client.js`) registers into the `sidebar.panellist` and `main` slots as a shadow-DOM custom element. The room background and character sprites are compiled into the bundle, so the panel makes no external requests.
 
 The timeline comes from the hub's `/v1/runs/:id/why`; the plugin turns the state changes in it into one line per event.

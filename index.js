@@ -37,7 +37,7 @@ async function readConfig() {
   return { base: url.href.replace(/\/$/, ''), owner: config.owner }
 }
 
-async function hubRequest(config, path, { method = 'GET', authenticated = true } = {}) {
+async function hubRequest(config, path, { method = 'GET', authenticated = true, body = {} } = {}) {
   let response
   try {
     response = await fetch(config.base + path, {
@@ -46,7 +46,7 @@ async function hubRequest(config, path, { method = 'GET', authenticated = true }
         ...(authenticated && { authorization: 'Bearer ' + config.owner }),
         ...(method === 'POST' && { 'content-type': 'application/json' }),
       },
-      ...(method === 'POST' && { body: '{}' }),
+      ...(method === 'POST' && { body: JSON.stringify(body) }),
       redirect: 'error',
       signal: AbortSignal.timeout(5000),
     })
@@ -60,7 +60,7 @@ async function hubRequest(config, path, { method = 'GET', authenticated = true }
     throw new OfficeError(404, 'Hub 中找不到该轮的执行时间线')
   }
   if (method === 'POST' && [400, 404, 409].includes(response.status)) {
-    throw new OfficeError(409, '这轮已结束或状态已变化')
+    throw new OfficeError(409, path.endsWith('/answer') ? '卡片或选项已变化，请刷新后重试' : '这轮已结束或状态已变化')
   }
   if (!response.ok) throw new OfficeError(502, 'AutoLoop Hub 返回异常状态')
   try {
@@ -108,7 +108,7 @@ async function visibleState(config, includeCompleted = false) {
       ...fields(run, ['id', 'rule', 'agent', 'state', 'attempts', 'createdAt', 'claimedAt', 'finishedAt', 'summary', 'error', 'stopping']),
       events: list(run.events).map((event) => fields(event, ['type', 'summary'])),
     })),
-    cards: data.cards.filter((card) => !pausedIds.has(card.rule)).map((card) => fields(card, ['id', 'rule', 'kind', 'state', 'title', 'text', 'createdAt'])),
+    cards: data.cards.filter((card) => !pausedIds.has(card.rule)).map((card) => fields(card, ['id', 'rule', 'kind', 'state', 'title', 'text', 'options', 'createdAt'])),
   }
 }
 
@@ -175,6 +175,39 @@ async function stopRuns(request) {
   return { results }
 }
 
+async function answerCard(request) {
+  const type = request.headers.get('content-type')?.split(';', 1)[0].trim().toLowerCase()
+  if (type !== 'application/json') throw new OfficeError(415, '卡片回复必须使用 JSON')
+
+  const { id, choice, text } = await request.json().catch(() => null) ?? {}
+  if (!Number.isSafeInteger(id) || id < 1) throw new OfficeError(400, '卡片编号无效')
+  if (choice !== undefined && (!Number.isSafeInteger(choice) || choice < 0)) {
+    throw new OfficeError(400, '选项编号无效')
+  }
+  if (text !== undefined && typeof text !== 'string') throw new OfficeError(400, '回复内容必须是文字')
+  const reply = text?.trim()
+  if (reply && [...reply].length > 4000) throw new OfficeError(400, '回复最多 4000 字')
+
+  const config = await readConfig()
+  const { cards } = await visibleState(config)
+  const card = cards.find((row) => row.id === id && row.state === 'open')
+  if (!card) return { changed: false }
+
+  if (card.kind === 'ask') {
+    if (choice === undefined && !reply) throw new OfficeError(400, '请选择选项或填写回复')
+    if (choice !== undefined && choice >= list(card.options).length) throw new OfficeError(400, '选项编号无效')
+  } else if (card.kind !== 'notice' || choice !== undefined) {
+    throw new OfficeError(400, '此卡片无法提交该回复')
+  }
+
+  const result = await hubRequest(config, '/v1/cards/' + id + '/answer', {
+    method: 'POST',
+    body: { choice, text: reply || undefined },
+  })
+  if (typeof result?.changed !== 'boolean') throw new OfficeError(502, 'Hub 未确认卡片处理结果')
+  return { changed: result.changed }
+}
+
 const runState = {
   queued: '进入队列',
   claimed: '接单程序领取任务',
@@ -221,7 +254,7 @@ function json(body, status = 200) {
 
 export function apply(ctx) {
   const registry = ctx.connection.fetch
-  for (const [endpoint, method] of [['state', 'GET'], ['timeline', 'GET'], ['completed', 'GET'], ['stop', 'POST']]) {
+  for (const [endpoint, method] of [['state', 'GET'], ['timeline', 'GET'], ['completed', 'GET'], ['stop', 'POST'], ['answer', 'POST']]) {
     const path = '/api/autoloop-agent-gui/' + endpoint
     ctx.effect(() => registry.register({
       path,
@@ -236,6 +269,7 @@ export function apply(ctx) {
             return json({ ...completed, agents })
           }
           if (endpoint === 'stop') return json(await stopRuns(request))
+          if (endpoint === 'answer') return json(await answerCard(request))
           const raw = new URL(request.url).searchParams.get('id')
           const id = Number(raw)
           if (!/^[1-9]\d*$/.test(raw ?? '') || !Number.isSafeInteger(id)) {

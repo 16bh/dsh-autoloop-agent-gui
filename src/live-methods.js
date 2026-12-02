@@ -5,6 +5,7 @@
       this.timelineKey = null
       this.liveData = null
       this.liveError = ''
+      this.nodes.cardFeedback.textContent = ''
       this.render()
       void this.refreshLive()
       this.poll = window.setInterval(() => this.refreshLive(), 20000)
@@ -16,6 +17,9 @@
       this.liveRequest?.abort()
       this.detailRequest?.abort()
       this.stopRequest?.abort()
+      this.cardRequest?.abort()
+      this.cardRequest = null
+      if (this.nodes.cardDialog.open) this.nodes.cardDialog.close()
       this.metricRequest?.abort()
       if (this.nodes.metricDialog.open) this.nodes.metricDialog.close()
       this.stopRequest = null
@@ -24,8 +28,9 @@
       this.timelineKey = null
     }
 
-    async refreshLive() {
-      if (!this.isConnected || this.liveRequest) return
+    async refreshLive(replacePending = false) {
+      if (!this.isConnected || (this.liveRequest && !replacePending)) return
+      this.liveRequest?.abort()
       const controller = new AbortController()
       this.liveRequest = controller
       this.nodes.refresh.disabled = true
@@ -83,9 +88,7 @@
         this.nodes.stopFeedback.textContent = '停止请求未获确认。' + error.message
       } finally {
         if (this.stopRequest === controller) {
-          this.liveRequest?.abort()
-          this.liveRequest = null
-          await this.refreshLive()
+          await this.refreshLive(true)
           if (this.stopRequest === controller) {
             this.stopRequest = null
             this.render()
@@ -102,16 +105,33 @@
       if (this.cardsKey === key) return
       this.cardsKey = key
       const matching = new Set((selected?.asks || []).map((card) => card.id))
-      const contents = cards.map((card) => {
-        const row = element('details')
-        row.open = matching.has(card.id)
-        const title = (card.kind === 'ask' ? '待确认 · ' : '通知 · ') + (card.title || '未命名卡片')
-        row.append(element('summary', null, title), element('p', null, card.text || '暂无正文'),
-          element('small', null, [card.rule, liveTime(card.createdAt)].filter(Boolean).join(' · ')))
-        return row
-      })
-      n.cards.replaceChildren(...contents)
-      n.cardsSection.open = matching.size > 0
+      const ids = new Set(cards.map((card) => String(card.id)))
+      const rows = new Map()
+      for (const row of Array.from(n.cards.children)) {
+        if (ids.has(row.dataset.card)) rows.set(row.dataset.card, row)
+        else row.remove()
+      }
+      let next = n.cards.firstElementChild
+      for (const card of cards) {
+        const id = String(card.id)
+        let row = rows.get(id)
+        if (!row) {
+          row = element('details')
+          row.dataset.card = id
+          row.open = card.kind === 'notice'
+          const action = card.kind === 'ask' ? this.cardButton(card) : this.noticeActions(card)
+          row.append(element('summary'), element('p'), element('small'), action)
+        }
+        const [title, body, info] = row.children
+        title.textContent = (card.kind === 'ask' ? '待确认 · ' : '通知 · ') + (card.title || '未命名卡片')
+        body.textContent = card.text || '暂无正文'
+        info.textContent = [card.rule, liveTime(card.createdAt)].filter(Boolean).join(' · ')
+        if (matching.has(card.id)) row.open = true
+        if (row === next) next = next.nextElementSibling
+        else n.cards.insertBefore(row, next)
+      }
+      if (matching.size) n.cardsSection.open = true
+      if (!cards.length) n.cardsSection.open = false
     }
 
     async renderLiveTimeline(task) {

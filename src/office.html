@@ -56,7 +56,13 @@
         <ul class="crew rules" data-ui="rules" aria-label="规则列表"></ul>
         <p class="timeline-message" data-ui="emptyRules" hidden>暂无规则</p>
       </div>
-      <details class="card-list" data-ui="cardsSection" hidden><summary data-ui="cardsTitle">未处理卡片</summary><div data-ui="cards"></div></details>
+      <div class="inbox">
+        <p class="card-feedback" data-ui="cardFeedback" role="status"></p>
+        <details class="card-list" data-ui="cardsSection" hidden>
+          <summary data-ui="cardsTitle">未处理卡片</summary>
+          <div data-ui="cards"></div>
+        </details>
+      </div>
       <section class="detail" data-ui="detail" hidden aria-labelledby="task-heading">
         <div class="detail-head">
           <h2 id="task-heading" data-ui="taskHeading">当前任务</h2>
@@ -87,6 +93,24 @@
     <form method="dialog">
       <button class="control" autofocus>返回</button>
       <button class="control danger" data-ui="confirmStop" type="button">确认停止</button>
+    </form>
+  </dialog>
+  <dialog class="stop-dialog card-dialog" data-ui="cardDialog" aria-labelledby="card-heading">
+    <h2 id="card-heading" data-ui="cardSubject"></h2>
+    <p class="card-prompt" data-ui="cardPrompt"></p>
+    <form class="card-form" data-ui="cardForm">
+      <fieldset class="card-choices" data-ui="cardChoices">
+        <legend>选项</legend>
+        <div class="card-options" data-ui="cardOptions"></div>
+      </fieldset>
+      <label class="card-reply">回复文字
+        <textarea class="card-input" data-ui="cardText" rows="3"></textarea>
+      </label>
+      <p class="card-feedback" data-ui="cardError" role="status"></p>
+      <div class="card-actions">
+        <button class="control" data-ui="cardCancel" type="button">取消</button>
+        <button class="control primary" data-ui="cardSubmit" type="submit">提交回复</button>
+      </div>
     </form>
   </dialog>
   <dialog class="stop-dialog metric-dialog" data-ui="metricDialog" aria-labelledby="metric-heading">

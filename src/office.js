@@ -115,6 +115,15 @@ LIVE_SOURCE
         button.addEventListener('click', () => this.showMetric(button.dataset.metric))
       }
       this.nodes.metricDialog.addEventListener('close', () => this.metricRequest?.abort())
+      this.nodes.cardForm.addEventListener('submit', (event) => {
+        event.preventDefault()
+        void this.submitCard()
+      })
+      this.nodes.cardText.addEventListener('input', () => { this.nodes.cardError.textContent = '' })
+      this.nodes.cardCancel.addEventListener('click', () => this.nodes.cardDialog.close())
+      this.nodes.cardDialog.addEventListener('cancel', (event) => {
+        if (this.cardRequest) event.preventDefault()
+      })
       this.nodes.stopRun.addEventListener('click', () => this.showStopDialog())
       this.nodes.confirmStop.addEventListener('click', () => this.confirmStop())
       this.nodes.stopDialog.addEventListener('close', () => { this.stopTarget = null })

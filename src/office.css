@@ -186,12 +186,16 @@ h1 { font-size: clamp(20px, 2.55cqi, 32px); font-weight: 700; letter-spacing: -.
 .card-list details summary { cursor: pointer; overflow-wrap: anywhere }
 .card-list p { color: var(--muted); margin: 4px 0; white-space: pre-wrap; overflow-wrap: anywhere }
 .card-list small { color: var(--faint); overflow-wrap: anywhere }
+.inbox:has(.card-feedback:empty):has(.card-list[hidden]) { display: none }
+.card-button { display: block; margin-top: 6px; min-height: 28px; padding: 2px 7px; font-size: 12px }
+.card-feedback { color: var(--amber); font-size: 12px; overflow-wrap: anywhere }
+.card-feedback:empty { margin: 0; display: none }
 .timeline-message { margin: 6px 0; color: var(--muted); font-size: 12px }
 .person[data-state="offline"] .sprite { filter: grayscale(.8) brightness(.75) }
 .person[data-state="waiting"] .bubble, .person[data-ask] .bubble { background: var(--amber) }
 .person[data-state="idle"][data-ask] .bubble { display: block }
 @container (max-width: 615px) {
-  .card-list { grid-column: 1/-1; grid-row: 3 }
+  .inbox { grid-column: 1/-1; grid-row: 3 }
   .timeline { grid-row: 4 }
   .detail { padding-left: 4px }
 }
@@ -237,6 +241,43 @@ h1 { font-size: clamp(20px, 2.55cqi, 32px); font-weight: 700; letter-spacing: -.
 
 .metric { border: 0; background: none; text-align: left; min-height: 28px }
 .metric:not(:disabled):hover { color: var(--ink); background: #ffffff09 }
+.notice-form { display: grid; gap: 7px; margin-top: 8px }
+.notice-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px }
+.notice-actions .card-button { margin: 0 }
+.notice-actions .note-toggle { border-color: transparent; color: var(--muted) }
+.notice-form .card-feedback { color: var(--amber); margin: 0 }
+.notice-note { display: grid; gap: 4px; font-size: 12px; color: var(--muted) }
+.card-input {
+  width: 100%; resize: vertical; padding: 8px 10px; color: var(--ink); font: inherit;
+  background: var(--edge-soft); border: 1px solid var(--edge); border-radius: 6px;
+}
+.card-input:focus-visible { outline: 2px solid var(--mint); outline-offset: 2px }
+.stop-dialog.card-dialog {
+  width: min(480px, calc(100% - 24px)); padding: 20px; border-radius: 12px;
+  box-shadow: 0 18px 50px #0006;
+}
+.card-dialog h2 { font-size: 18px; line-height: 1.35 }
+.card-dialog .card-prompt { max-height: 20vh; overflow: auto; white-space: pre-wrap }
+.card-prompt:empty { display: none }
+.stop-dialog .card-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 16px }
+.card-choices { min-width: 0; margin: 0; border: 0; padding: 0 }
+.card-choices legend, .card-reply { font-size: 12px; font-weight: 600; color: var(--muted) }
+.card-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr)); gap: 7px; margin-top: 6px }
+.card-choice {
+  display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 38px;
+  padding: 7px 10px; border: 1px solid var(--edge); border-radius: 6px;
+  background: var(--edge-soft); text-align: left; overflow-wrap: anywhere;
+}
+.card-choice::before {
+  content: ''; flex: 0 0 10px; height: 10px; border: 1px solid var(--faint); border-radius: 50%;
+}
+.card-choice:hover:not(:disabled), .card-choice[aria-pressed="true"] { border-color: var(--mint) }
+.card-choice[aria-pressed="true"] { color: var(--mint) }
+.card-choice[aria-pressed="true"]::before { background: var(--mint); border-color: var(--mint) }
+.card-reply { display: grid; gap: 6px }
+.card-reply .card-input { font: 13px/1.55 Inter, system-ui, -apple-system, sans-serif }
+.card-dialog .card-feedback { color: var(--amber); margin: 0 }
+.card-actions { display: flex; justify-content: flex-end; gap: 8px; padding-top: 12px; border-top: 1px solid var(--edge) }
 .stop-dialog.metric-dialog { width: min(580px, calc(100% - 24px)) }
 .metric-list { max-height: 55vh; overflow: auto; margin: 4px 0 12px }
 .metric-list details { border-bottom: 1px solid var(--edge); padding: 7px 1px; font-size: 12px }
