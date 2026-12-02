@@ -1,4 +1,5 @@
     startLive() {
+      this.showRules = false
       this.selected = null
       this.selectedRun = null
       this.timelineKey = null
@@ -151,6 +152,34 @@
       }))
     }
 
+    renderLists(data) {
+      const n = this.nodes
+      const showRules = this.showRules
+      n.showAgents.setAttribute('aria-pressed', String(!showRules))
+      n.showRules.setAttribute('aria-pressed', String(showRules))
+      n.agentPanel.hidden = showRules
+      n.rulePanel.hidden = !showRules
+      n.count.textContent = data ? showRules ? data.lines.length + ' 条' : data.rows.length + ' 个' : '—'
+      n.emptyCrew.hidden = !data || data.rows.length > 0
+      n.emptyRules.hidden = !data || data.lines.length > 0
+      if (!showRules || this.rulesData === data) return
+
+      this.rulesData = data
+      const agentNames = new Map((data?.rows || []).map((agent) => [agent.id, agent.name]))
+      n.rules.replaceChildren(...(data?.lines || []).map((line) => {
+        const item = element('li', 'rule')
+        const name = line.name || line.id
+        const agent = agentNames.get(line.agent) || line.agent
+        const triggers = [line.every && '定时 ' + line.every, line.types?.length && '事件 ' + line.types.join('、')]
+          .filter(Boolean).join(' · ')
+        item.append(element('strong', null, name))
+        if (agent) item.append(element('span', null, 'Agent · ' + agent))
+        if (triggers) item.append(element('span', null, triggers))
+        if (line.next) item.append(element('span', null, '下次运行 · ' + liveTime(line.next)))
+        return item
+      }))
+    }
+
     render() {
       const n = this.nodes
       const data = this.liveData
@@ -172,8 +201,7 @@
       const selected = rows.find((agent) => agent.id === this.selected) || rows[0]
       if (this.selected !== selected?.id) this.selectedRun = null
       this.selected = selected?.id
-      n.count.textContent = data ? rows.length + ' 个' : '—'
-      n.emptyCrew.hidden = !data || rows.length > 0
+      this.renderLists(data)
       for (const agent of rows) this.renderAgent(agent)
       this.renderCards(data?.cards || [], selected)
       n.detail.hidden = !selected

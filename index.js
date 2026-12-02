@@ -103,7 +103,7 @@ async function visibleState(config, includeCompleted = false) {
       limited: Boolean(agent.limited),
       totals: { running: active.filter((run) => run.agent === agent.id).length },
     })),
-    lines: lines.map((line) => fields(line, ['id', 'name', 'agent'])),
+    lines: lines.map((line) => fields(line, ['id', 'name', 'agent', 'every', 'types', 'next'])),
     runs: runs.map((run) => ({
       ...fields(run, ['id', 'rule', 'agent', 'state', 'attempts', 'createdAt', 'claimedAt', 'finishedAt', 'summary', 'error', 'stopping']),
       events: list(run.events).map((event) => fields(event, ['type', 'summary'])),

@@ -18,7 +18,8 @@ This panel compresses the hub state into a top-down room. Every agent is a chara
 
 - **Two ways in**: click a character in the room or a row in the list. The first four agents sit at desks, five to nineteen stand around the room, more than that lay out on a grid with horizontal scrolling.
 - **States at a glance**: running, queued, waiting for an answer, idle, retrying, unknown, stopping, offline, rate limited. An agent holding a pending question gets a `?` bubble; the card expands to its full text.
-- **Five numbers on top**: running / waiting / queued / unknown / done today. Each one opens the matching list — cards for waiting, runs for the rest. "Done today" pages back through the hub history to collect the whole day.
+- **Two lists in the sidebar**: agents by default, switchable to rules, where each rule shows its name, owning agent, trigger (a schedule or event types) and next run time. Paused rules stay hidden there too.
+- **Five numbers on top**: running / waiting / queued / unknown / done today. Each one opens the matching list — cards for waiting, runs for the rest. "Done today" pages back through the hub history to collect the whole day, with every entry opened by default and collapsible from its title.
 - **Runs and timeline**: when an agent runs several jobs at once, a switcher appears in the detail panel. The timeline strings one run together from "queued", "claimed by the runner", "execution started" through "session updated".
 - **Stop a run**: shown only while something is running. Confirming submits a stop request for exactly the runs listed in the dialog — the schedule stays as it is — and reports each one as requested, skipped or unconfirmed.
 - **Auto refresh**: every 20 seconds, plus a manual refresh button. On failure the last good snapshot stays on screen with the reason attached instead of blanking out.

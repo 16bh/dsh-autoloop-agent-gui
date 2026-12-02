@@ -56,7 +56,7 @@
       }
     })
     return {
-      rows, cards, ruleNames, runs: data.runs, sampledAt: data.now, time: liveTime(data.now), running: data.totals.running ?? 0,
+      rows, cards, ruleNames, lines: data.lines, runs: data.runs, sampledAt: data.now, time: liveTime(data.now), running: data.totals.running ?? 0,
       waiting: cards.filter((card) => card.kind === 'ask').length, done: data.totals.doneToday ?? 0,
       queued: data.totals.queued ?? 0, unknown: data.totals.unknown ?? 0,
     }

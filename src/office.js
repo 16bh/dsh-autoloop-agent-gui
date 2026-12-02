@@ -87,6 +87,14 @@ LIVE_SOURCE
       this.people = new Map()
       this.agents = new Map()
       this.nodes.refresh.addEventListener('click', () => this.refreshLive())
+      this.nodes.showAgents.addEventListener('click', () => {
+        this.showRules = false
+        this.renderLists(this.liveData)
+      })
+      this.nodes.showRules.addEventListener('click', () => {
+        this.showRules = true
+        this.renderLists(this.liveData)
+      })
       const showNameplates = this.nodes.showNameplates
       try {
         showNameplates.checked = localStorage.getItem(nameplateKey) !== '0'
@@ -137,7 +145,7 @@ LIVE_SOURCE
           this.selected = agent.id
           this.selectedRun = null
           this.render()
-          if (button === person) {
+          if (button === person && !this.showRules) {
             const crew = this.nodes.crew
             const viewport = crew.getBoundingClientRect()
             const target = row.getBoundingClientRect()

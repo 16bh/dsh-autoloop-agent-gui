@@ -40,10 +40,22 @@
         </span>
       </div>
     </section>
-    <aside class="inspector" aria-label="Agent 和执行详情">
-      <div class="crew-head"><h2>Agent 列表</h2><span data-ui="count">—</span></div>
-      <div class="crew" data-ui="crew" role="group" aria-label="选择 Agent"></div>
-      <p class="timeline-message" data-ui="emptyCrew" hidden>暂无 Agent</p>
+    <aside class="inspector" aria-label="Agent、规则与执行详情">
+      <div class="crew-head">
+        <div class="list-switch" role="group" aria-label="切换列表">
+          <button class="control" data-ui="showAgents" type="button" aria-controls="office-agents" aria-pressed="true">Agent 列表</button>
+          <button class="control" data-ui="showRules" type="button" aria-controls="office-rules" aria-pressed="false">规则列表</button>
+        </div>
+        <span data-ui="count">—</span>
+      </div>
+      <div id="office-agents" data-ui="agentPanel">
+        <div class="crew" data-ui="crew" role="group" aria-label="选择 Agent"></div>
+        <p class="timeline-message" data-ui="emptyCrew" hidden>暂无 Agent</p>
+      </div>
+      <div id="office-rules" data-ui="rulePanel" hidden>
+        <ul class="crew rules" data-ui="rules" aria-label="规则列表"></ul>
+        <p class="timeline-message" data-ui="emptyRules" hidden>暂无规则</p>
+      </div>
       <details class="card-list" data-ui="cardsSection" hidden><summary data-ui="cardsTitle">未处理卡片</summary><div data-ui="cards"></div></details>
       <section class="detail" data-ui="detail" hidden aria-labelledby="task-heading">
         <div class="detail-head">

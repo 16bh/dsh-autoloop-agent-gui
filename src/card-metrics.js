@@ -43,6 +43,7 @@
       const agentNames = new Map(agents.map((agent) => [agent.id, agent.name]))
       n.metricList.replaceChildren(...runs.map((run) => {
         const item = element('details')
+        item.open = metric === 'done'
         const title = snapshot.ruleNames.get(run.rule) || run.rule || '未命名任务'
         const time = run.finishedAt || run.claimedAt || run.createdAt
         const label = run.stopping ? ' · 正在停止' : metric === 'queued' && run.attempts > 0 ? ' · 等待重试' : ''
