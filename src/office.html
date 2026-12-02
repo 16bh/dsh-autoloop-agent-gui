@@ -1,0 +1,86 @@
+<main class="shell" aria-label="AutoLoop 办公室">
+  <header class="top">
+    <div class="brand">
+      <img class="mark" alt="" src="MARK_DATA">
+      <h1>AutoLoop 办公室</h1>
+    </div>
+    <div class="tools">
+      <span class="mode" data-ui="mode"><span class="mode-dot"></span><span data-ui="connection">正在连接</span></span>
+      <button class="control primary" data-ui="refresh" type="button">刷新</button>
+      <button class="control settings-trigger" type="button" popovertarget="office-settings">设置</button>
+      <div id="office-settings" class="settings-popover" popover>
+        <label class="settings-option"><input type="checkbox" data-ui="showNameplates" checked>显示角色名牌</label>
+      </div>
+    </div>
+  </header>
+  <p class="connection-message" role="status" data-ui="connectionMessage" hidden></p>
+  <div class="metrics" aria-label="任务统计">
+    <button class="metric" type="button" data-metric="running" style="--accent:var(--mint)">执行中 <strong data-ui="running">—</strong></button>
+    <button class="metric" type="button" data-metric="waiting" style="--accent:var(--amber)">待确认 <strong data-ui="waiting">—</strong></button>
+    <button class="metric" type="button" data-metric="queued" style="--accent:var(--lavender)">排队中 <strong data-ui="queued">—</strong></button>
+    <button class="metric" type="button" data-metric="unknown" style="--accent:var(--amber)">状态未知 <strong data-ui="unknown">—</strong></button>
+    <button class="metric" type="button" data-metric="done" style="--accent:var(--ice)">今日完成 <strong data-ui="done">—</strong></button>
+  </div>
+  <div class="workbench">
+    <section class="room-panel" aria-labelledby="office-floor">
+      <div class="stagehead">
+        <h2 id="office-floor">办公室</h2>
+        <span class="room-time"><span data-ui="time">—</span> · 北京时间</span>
+      </div>
+      <div class="stage-scroll">
+        <div class="stage" role="group" aria-label="像素办公室，点击角色查看任务"></div>
+      </div>
+      <div class="floor-note">
+        <span>点击角色查看任务</span>
+        <span class="legend">
+          <span><i class="dot" style="--dot:var(--mint)"></i>执行</span>
+          <span><i class="dot" style="--dot:var(--lavender)"></i>排队</span>
+          <span><i class="dot" style="--dot:var(--amber)"></i>待确认</span>
+          <span><i class="dot" style="--dot:var(--ice)"></i>待命</span>
+        </span>
+      </div>
+    </section>
+    <aside class="inspector" aria-label="Agent 和执行详情">
+      <div class="crew-head"><h2>Agent 列表</h2><span data-ui="count">—</span></div>
+      <div class="crew" data-ui="crew" role="group" aria-label="选择 Agent"></div>
+      <p class="timeline-message" data-ui="emptyCrew" hidden>暂无 Agent</p>
+      <details class="card-list" data-ui="cardsSection" hidden><summary data-ui="cardsTitle">未处理卡片</summary><div data-ui="cards"></div></details>
+      <section class="detail" data-ui="detail" hidden aria-labelledby="task-heading">
+        <div class="detail-head">
+          <h2 id="task-heading" data-ui="taskHeading">当前任务</h2>
+          <button class="control danger" data-ui="stopRun" type="button" hidden>停止执行</button>
+        </div>
+        <div class="run-list" data-ui="parallel" role="group" aria-label="选择并行任务" hidden></div>
+        <div class="task">
+          <h3 data-ui="title"></h3>
+          <span class="status" data-ui="status"></span>
+        </div>
+        <span class="identity" data-ui="identity"></span>
+        <span class="review-label" data-ui="question" hidden>待确认卡片</span>
+        <p data-ui="summary"></p>
+        <span class="elapsed" data-ui="elapsed" hidden></span>
+      </section>
+      <div class="stop-feedback" data-ui="stopFeedback" role="status"></div>
+      <section class="timeline" data-ui="timelineSection" hidden aria-labelledby="timeline-heading">
+        <h2 id="timeline-heading">执行时间线</h2>
+        <p class="timeline-message" data-ui="timelineMessage" hidden></p>
+        <ol data-ui="timeline"></ol>
+      </section>
+    </aside>
+  </div>
+  <dialog class="stop-dialog" data-ui="stopDialog" aria-labelledby="stop-heading">
+    <h2 id="stop-heading" data-ui="stopTitle"></h2>
+    <p>将向以下执行轮次发送停止请求。规则之后仍会照常调度。</p>
+    <ul data-ui="stopList"></ul>
+    <form method="dialog">
+      <button class="control" autofocus>返回</button>
+      <button class="control danger" data-ui="confirmStop" type="button">确认停止</button>
+    </form>
+  </dialog>
+  <dialog class="stop-dialog metric-dialog" data-ui="metricDialog" aria-labelledby="metric-heading">
+    <h2 id="metric-heading" data-ui="metricTitle"></h2>
+    <p data-ui="metricMessage" role="status"></p>
+    <div class="metric-list" data-ui="metricList"></div>
+    <form method="dialog"><button class="control" autofocus>关闭</button></form>
+  </dialog>
+</main>
