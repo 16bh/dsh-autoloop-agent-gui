@@ -235,7 +235,7 @@ LIVE_METHODS
               name: 'sidebar.panellist',
               id: panelId,
               order: 71,
-              label: 'AutoLoop 办公室',
+              label: 'AutoLoop Agent',
             }, () => h('span', { 'aria-hidden': true, style: { fontSize: '22px', lineHeight: 1 } }, '∞')))
             ctx.slots.inject('main', () => ctx.slots.register({
               key: panelId,
