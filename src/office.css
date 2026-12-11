@@ -69,16 +69,25 @@ h1 { font-size: clamp(20px, 2.55cqi, 32px); font-weight: 700; letter-spacing: -.
   box-shadow: 0 3px 9px #0009; border-radius: 50%; background: #12151a80;
 }
 .person.selected::before { border-color: var(--agent); box-shadow: 0 0 12px var(--agent) }
+.person[data-state="running"]::before {
+  border-color: var(--mint); box-shadow: 0 0 10px color-mix(in srgb, var(--mint), transparent 45%);
+}
 .sprite {
   display: block; width: clamp(41px, 6.7cqi, 94px); height: auto; aspect-ratio: .85;
   object-fit: contain; object-position: bottom; image-rendering: pixelated; pointer-events: none; z-index: 1;
   filter: drop-shadow(2px 4px 1px #111a); transform-origin: 50% 94%;
 }
-.person[data-state="running"] .sprite { animation: work 640ms steps(2, jump-none) infinite }
+.person[data-state="running"] .sprite { animation: work 1.15s steps(1, end) infinite }
 .person[data-state="waiting"] .sprite { animation: idle 2.4s steps(3, jump-none) infinite }
-.person[data-state="idle"] .sprite { animation: idle 3.8s steps(3, jump-none) infinite }
+.person[data-state="idle"] .sprite { opacity: .72 }
 .tag { z-index: 2; pointer-events: none; padding: 2px 6px; color: var(--ink); background: #171719ee; border: 1px solid #ffffff27; font-size: 10px; border-radius: 3px; line-height: 1; white-space: nowrap }
 .selected .tag, .person:hover .tag { color: var(--agent); border-color: var(--agent) }
+.desk-rule {
+  position: absolute; bottom: calc(100% + 10px); left: 50%; transform: translateX(-50%); z-index: 2;
+  max-width: clamp(76px, 23cqi, 180px); padding: 2px 6px; border: 1px solid var(--mint);
+  border-radius: 3px; color: var(--mint); background: var(--surface); font-size: 11px; line-height: 1.3;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none;
+}
 .bubble {
   z-index: 2; position: absolute; top: -9px; right: -6px; min-width: 19px; height: 18px; padding: 0 3px;
   border: 1px solid #171416; background: var(--state); color: #19171a; border-radius: 3px;
@@ -87,7 +96,11 @@ h1 { font-size: clamp(20px, 2.55cqi, 32px); font-weight: 700; letter-spacing: -.
 .bubble::after { content: ''; width: 4px; height: 4px; background: inherit; position: absolute; bottom: -2px; left: 3px; transform: rotate(45deg) }
 .person[data-state="waiting"] .bubble { animation: attention 1.4s steps(3, jump-none) infinite }
 .person[data-state="idle"] .bubble { display: none }
-@keyframes work { 0%,100% { transform: translateY(0) rotate(-2deg) } 50% { transform: translateY(1px) rotate(2deg) } }
+@keyframes work {
+  0%, 55%, 100% { transform: none }
+  12%, 38% { transform: translate(-1px, 3px) rotate(-6deg) }
+  27% { transform: translate(1px, 2px) rotate(5deg) }
+}
 @keyframes idle { 0%,100% { transform: translateY(0) } 55% { transform: translateY(-2px) } }
 @keyframes attention { 0%,100% { transform: translateY(0) } 55% { transform: translateY(-5px) } }
 .floor-note { min-height: 44px; border-top: 1px solid var(--edge); font-size: 11px; color: var(--muted); flex-wrap: wrap }
@@ -113,14 +126,16 @@ h1 { font-size: clamp(20px, 2.55cqi, 32px); font-weight: 700; letter-spacing: -.
 .agent { border: 1px solid transparent; background: none; border-radius: 4px; min-width: 0; width: 100%; min-height: 40px; padding: 5px 7px; text-align: left; gap: 7px }
 .agent.selected { border-color: color-mix(in srgb, var(--agent), transparent 56%); background: color-mix(in srgb, var(--agent), transparent 91%) }
 .agent:hover { background: #30292b }
-.agent img { width: 26px; height: 27px; object-fit: contain; image-rendering: pixelated }
-.agent-name { flex: 1; min-width: 0; font-size: 13px; font-weight: 650 }
+.agent img { flex: none; width: 26px; height: 27px; object-fit: contain; image-rendering: pixelated }
+.agent-identity { flex: 1; min-width: 0; display: grid }
+.agent-name { font-size: 13px; font-weight: 650 }
+.agent-rule { color: var(--mint); font-size: 11px }
 .status { gap: 5px; color: var(--state); white-space: nowrap; font-size: 11px }
 .agent .arrow { color: var(--faint); margin-left: 3px }
 .detail { border-top: 1px solid var(--edge); padding: 12px 0 }
 .detail h2 { margin-bottom: 8px; color: var(--muted) }
 .detail .task { display: flex; justify-content: space-between; align-items: flex-start; gap: 5px }
-.detail h3 { font-size: 16px; font-weight: 680; line-height: 1.4 }
+.detail h3 { font-size: 16px; font-weight: 680; line-height: 1.4; overflow-wrap: anywhere }
 .detail p { margin-top: 8px; color: var(--muted); font-size: 12px; min-height: 36px; overflow-wrap: anywhere }
 .identity { display: block; color: var(--faint); font-size: 11px; margin-top: 3px }
 .run-list { display: grid; gap: 4px; margin: 0 0 10px }
@@ -130,6 +145,7 @@ h1 { font-size: clamp(20px, 2.55cqi, 32px); font-weight: 700; letter-spacing: -.
   color: var(--muted); font-size: 11px;
 }
 .run-button[aria-pressed="true"] { color: var(--ink); border-color: #608775; background: #26302b }
+.run-button span:first-child { overflow-wrap: anywhere }
 .run-button span:last-child { white-space: nowrap; font-family: 'SFMono-Regular', Consolas, monospace; color: var(--mint) }
 .timeline { border-top: 1px solid var(--edge); padding: 12px 0 8px }
 .timeline h2 { font-size: 13px; margin-bottom: 8px }
@@ -165,6 +181,7 @@ h1 { font-size: clamp(20px, 2.55cqi, 32px); font-weight: 700; letter-spacing: -.
   .floor-note { padding-inline: 8px; gap: 5px }
   .legend { gap: 6px }
   .stagehead { padding-inline: 8px }
+  .inspector { display: block }
   .tag { font-size: 9px }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -178,7 +195,7 @@ h1 { font-size: clamp(20px, 2.55cqi, 32px); font-weight: 700; letter-spacing: -.
 .connection-message { color: var(--amber); padding-top: 10px; font-size: 12px }
 .mode[data-state="error"] .mode-dot { background: var(--amber) }
 .mode[data-state="loading"] .mode-dot { background: var(--ice) }
-.agent-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.agent-name, .agent-rule { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .tag { max-width: clamp(65px, 12cqi, 142px); overflow: hidden; text-overflow: ellipsis }
 .card-list { padding: 8px 0 10px; border-top: 1px solid var(--edge); font-size: 12px }
 .card-list > summary { color: var(--amber); cursor: pointer; font-weight: 650 }
@@ -208,6 +225,7 @@ h1 { font-size: clamp(20px, 2.55cqi, 32px); font-weight: 700; letter-spacing: -.
   max-width: clamp(37px, 10.5cqi, 110px); padding-inline: 4px;
 }
 .stage[data-hide-nameplates] .tag { visibility: hidden }
+.stage[data-crowded] .desk-rule { max-width: clamp(72px, 18cqi, 144px) }
 .stage[data-crowded] .person:hover, .stage[data-crowded] .person:focus-visible { z-index: 101 }
 .stage[data-crowded] .bubble {
   top: -5px; right: -9px; min-width: 14px; height: 14px;

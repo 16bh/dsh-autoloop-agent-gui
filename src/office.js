@@ -140,13 +140,17 @@ LIVE_SOURCE
       person.dataset.agent = agent.id
       const bubble = element('span', 'bubble')
       bubble.setAttribute('aria-hidden', 'true')
-      person.append(sprite(agent.sprite, 'sprite'), bubble, element('span', 'tag', agent.name))
+      const deskRule = element('span', 'desk-rule')
+      person.append(sprite(agent.sprite, 'sprite'), bubble, element('span', 'tag', agent.name), deskRule)
 
       const row = element('button', 'agent')
       row.type = 'button'
       row.dataset.agent = agent.id
       const status = element('span', 'status')
-      row.append(sprite(agent.sprite), element('span', 'agent-name', agent.name), status, element('span', 'arrow', '›'))
+      const rowRule = element('span', 'agent-rule')
+      const identity = element('span', 'agent-identity')
+      identity.append(element('span', 'agent-name', agent.name), rowRule)
+      row.append(sprite(agent.sprite), identity, status, element('span', 'arrow', '›'))
 
       for (const button of [person, row]) {
         button.style.setProperty('--agent', agent.color)
@@ -164,8 +168,8 @@ LIVE_SOURCE
         })
       }
 
-      this.people.set(agent.id, { button: person, bubble })
-      this.agents.set(agent.id, { button: row, status })
+      this.people.set(agent.id, { button: person, bubble, rule: deskRule })
+      this.agents.set(agent.id, { button: row, status, rule: rowRule })
       this.stage.append(person)
       this.nodes.crew.append(row)
     }
@@ -173,8 +177,14 @@ LIVE_SOURCE
     renderAgent(agent) {
       const status = states[agent.state]
       const selected = agent.id === this.selected
-      const { button: person, bubble } = this.people.get(agent.id)
-      const { button: row, status: label } = this.agents.get(agent.id)
+      const { button: person, bubble, rule: deskRule } = this.people.get(agent.id)
+      const { button: row, status: label, rule: rowRule } = this.agents.get(agent.id)
+      const running = agent.tasks.filter((task) => task.state === 'running')
+      const ruleName = running[0]?.title || ''
+      for (const rule of [deskRule, rowRule]) {
+        rule.hidden = !ruleName
+        rule.textContent = ruleName
+      }
       const [x, y] = agent.position
       person.style.setProperty('--x', x + '%')
       person.style.setProperty('--y', y + '%')
@@ -183,17 +193,18 @@ LIVE_SOURCE
       person.toggleAttribute('data-ask', asks > 0)
       bubble.textContent = asks ? (agent.count > 1 ? agent.count + ' · ?' : '?')
         : agent.count > 1 ? String(agent.count) : status.symbol
-      person.title = agent.name + ' · ' + status.label
-      row.title = person.title
+      const statusText = status.label + (agent.count > 1 ? ' · ' + agent.count : '')
+      const ruleNames = [...new Set(running.map((task) => task.title))]
+      const description = [agent.name, statusText, ...ruleNames].join(' · ')
       for (const button of [person, row]) {
+        button.title = description
         button.dataset.state = agent.state
         button.classList.toggle('selected', selected)
         button.setAttribute('aria-pressed', String(selected))
-        button.setAttribute('aria-label', agent.name + '，' + status.label)
+        button.setAttribute('aria-label', description)
         button.style.setProperty('--state', status.color)
       }
-      label.textContent = status.label + (agent.count > 1 ? ' · ' + agent.count : '')
-        + (asks && agent.state !== 'waiting' ? ' · ?' : '')
+      label.textContent = statusText + (asks && agent.state !== 'waiting' ? ' · ?' : '')
     }
 
     renderParallel(agent) {
