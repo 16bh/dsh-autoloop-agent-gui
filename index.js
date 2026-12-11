@@ -37,7 +37,7 @@ async function readConfig() {
   return { base: url.href.replace(/\/$/, ''), owner: config.owner }
 }
 
-async function hubRequest(config, path, { method = 'GET', authenticated = true, body = {} } = {}) {
+async function hubResponse(config, path, { method = 'GET', authenticated = true, body = {} } = {}) {
   let response
   try {
     response = await fetch(config.base + path, {
@@ -63,6 +63,11 @@ async function hubRequest(config, path, { method = 'GET', authenticated = true, 
     throw new OfficeError(409, path.endsWith('/answer') ? '卡片或选项已变化，请刷新后重试' : '这轮已结束或状态已变化')
   }
   if (!response.ok) throw new OfficeError(502, 'AutoLoop Hub 返回异常状态')
+  return response
+}
+
+async function hubRequest(config, path, options) {
+  const response = await hubResponse(config, path, options)
   try {
     return await response.json()
   } catch {
@@ -72,8 +77,96 @@ async function hubRequest(config, path, { method = 'GET', authenticated = true, 
 
 const fields = (object, keys) => Object.fromEntries(keys.map((key) => [key, object?.[key]]))
 const list = (value) => Array.isArray(value) ? value : []
+const officeDay = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Shanghai' })
+let dailyHistory
 
-async function visibleState(config, includeCompleted = false) {
+async function* hubFacts(config, after) {
+  const response = await hubResponse(config, '/v1/stream?after=' + after)
+  if (!response.body || !response.headers.get('content-type')?.startsWith('text/event-stream')) {
+    throw new OfficeError(502, 'AutoLoop Hub 日志格式不兼容')
+  }
+  const reader = response.body.getReader()
+  const decoder = new TextDecoder()
+  let buffer = ''
+  try {
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+      buffer += decoder.decode(value, { stream: true })
+      for (let end = buffer.indexOf('\n\n'); end >= 0; end = buffer.indexOf('\n\n')) {
+        const data = buffer.slice(0, end).split('\n').find((line) => line.startsWith('data: '))
+        buffer = buffer.slice(end + 2)
+        if (data) yield JSON.parse(data.slice(6))
+      }
+    }
+  } finally {
+    await reader.cancel().catch(() => {})
+  }
+}
+
+async function firstFactOfDay(config, seq, midnight) {
+  let lower = 1
+  let upper = seq + 1
+  while (lower < upper) {
+    const middle = Math.floor((lower + upper) / 2)
+    let timestamp
+    for await (const fact of hubFacts(config, middle - 1)) {
+      if (fact.seq === middle) timestamp = fact.at
+      break
+    }
+    if (!Number.isFinite(timestamp)) throw new OfficeError(502, '无法定位今日执行日志')
+    if (timestamp < midnight) lower = middle + 1
+    else upper = middle
+  }
+  return lower
+}
+
+async function dailyAgentTotals(config, { seq, now }, pausedIds) {
+  if (!Number.isSafeInteger(seq) || seq < 0) throw new OfficeError(502, 'AutoLoop Hub 缺少日志序号')
+  const day = officeDay.format(new Date(now))
+  const midnight = Date.parse(day + 'T00:00:00+08:00')
+  const previous = dailyHistory
+  const reuse = previous?.day === day && previous.base === config.base && previous.owner === config.owner && previous.seq <= seq
+  const ended = new Map(reuse ? previous.ended : [])
+  // Run IDs are ordered by creation. Seek by log time so older runs ending today are included.
+  let after = reuse ? previous.seq : await firstFactOfDay(config, seq, midnight) - 1
+  if (after < seq) {
+    for await (const fact of hubFacts(config, after)) {
+      if (fact.seq !== after + 1) throw new OfficeError(502, '今日执行日志不完整')
+      for (const { table, key, row } of list(fact.changes)) {
+        if (table !== 'runs') continue
+        if (!row) {
+          ended.delete(key)
+          continue
+        }
+        const finished = Date.parse(row.finished_at)
+        if (!Number.isFinite(finished) || officeDay.format(finished) !== day) continue
+        // Retry exhaustion is recorded as a cancellation with a Hub-generated summary.
+        const failed = row.state === 'failed' || (row.state === 'cancelled' && row.error
+          && /^连续 \d+ 次没跑成，不再自动重试$/.test(row.summary))
+        if (row.state === 'done' || failed) {
+          ended.set(key, { rule: row.rule, agent: row.agent, result: failed ? 'failedToday' : 'doneToday' })
+        }
+      }
+      after = fact.seq
+      if (after === seq) break
+    }
+    if (after !== seq) throw new OfficeError(502, '今日执行日志不完整')
+  }
+  if (dailyHistory === previous || (dailyHistory.day === day && dailyHistory.base === config.base
+    && dailyHistory.owner === config.owner && dailyHistory.seq < seq)) {
+    dailyHistory = { day, base: config.base, owner: config.owner, seq, ended }
+  }
+  const totals = new Map()
+  for (const { rule, agent, result } of ended.values()) {
+    if (pausedIds.has(rule)) continue
+    if (!totals.has(agent)) totals.set(agent, { doneToday: 0, failedToday: 0 })
+    totals.get(agent)[result]++
+  }
+  return totals
+}
+
+async function visibleState(config, { includeCompleted = false, includeDailyTotals = false } = {}) {
   const data = await hubRequest(config, '/v1/state')
   if (!data?.totals || !['agents', 'runs', 'cards', 'lines'].every((key) => Array.isArray(data[key]))) {
     throw new OfficeError(502, 'AutoLoop Hub 状态格式不兼容')
@@ -89,6 +182,7 @@ async function visibleState(config, includeCompleted = false) {
   const doneToday = Math.max(0, (data.totals.doneToday ?? 0)
     - paused.reduce((sum, line) => sum + (line.totals?.doneToday ?? 0), 0))
   const completed = includeCompleted ? await completedToday(config, data, pausedIds, doneToday) : undefined
+  const dailyTotals = includeDailyTotals ? await dailyAgentTotals(config, data, pausedIds).catch(() => null) : null
   return {
     now: data.now,
     completed,
@@ -101,7 +195,10 @@ async function visibleState(config, includeCompleted = false) {
     agents: data.agents.filter((agent) => !pausedAgentIds.has(agent.id)).map((agent) => ({
       ...fields(agent, ['id', 'name', 'use', 'online', 'seenAt']),
       limited: Boolean(agent.limited),
-      totals: { running: active.filter((run) => run.agent === agent.id).length },
+      totals: {
+        running: active.filter((run) => run.agent === agent.id).length,
+        ...(dailyTotals && (dailyTotals.get(agent.id) ?? { doneToday: 0, failedToday: 0 })),
+      },
     })),
     lines: lines.map((line) => fields(line, ['id', 'name', 'agent', 'every', 'types', 'next'])),
     runs: runs.map((run) => ({
@@ -139,7 +236,7 @@ async function state(includeCompleted = false) {
   const config = await readConfig()
   const health = await hubRequest(config, '/healthz', { authenticated: false })
   if (health?.ok !== true) throw new OfficeError(503, 'AutoLoop Hub 未通过健康检查')
-  return visibleState(config, includeCompleted)
+  return visibleState(config, { includeCompleted, includeDailyTotals: !includeCompleted })
 }
 
 async function stopRuns(request) {

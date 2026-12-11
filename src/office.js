@@ -3,6 +3,11 @@
   const tag = 'dsh-autoloop-agent-gui-panel'
   const nameplateKey = 'dsh-autoloop-agent-gui:show-nameplates'
   const art = ASSET_DATA
+  const taskCounters = [
+    { key: 'doneToday', label: '今日完成', symbol: '✓', color: 'var(--ice)' },
+    { key: 'running', label: '进行中', symbol: '▶', color: 'var(--mint)' },
+    { key: 'failedToday', label: '今日失败', symbol: '×', color: 'var(--rose)' },
+  ]
 
   const states = {
     running: { label: '执行中', color: '#92dfb3', symbol: '⌨' },
@@ -84,6 +89,11 @@ LIVE_SOURCE
       this.nodes = Object.fromEntries(
         Array.from(root.querySelectorAll('[data-ui]'), (node) => [node.dataset.ui, node]),
       )
+      this.nodes.counterLegend.replaceChildren(...taskCounters.map(({ label, symbol, color }) => {
+        const item = element('span', 'task-counter', symbol + ' ' + label)
+        item.style.setProperty('--counter-color', color)
+        return item
+      }))
       this.people = new Map()
       this.agents = new Map()
       this.nodes.refresh.addEventListener('click', () => this.refreshLive())
@@ -141,7 +151,17 @@ LIVE_SOURCE
       const bubble = element('span', 'bubble')
       bubble.setAttribute('aria-hidden', 'true')
       const deskRule = element('span', 'desk-rule')
-      person.append(sprite(agent.sprite, 'sprite'), bubble, element('span', 'tag', agent.name), deskRule)
+      const stats = element('span', 'person-stats')
+      stats.setAttribute('aria-hidden', 'true')
+      const counters = taskCounters.map(({ symbol, color }) => {
+        const counter = element('span', 'task-counter')
+        const value = element('span')
+        counter.style.setProperty('--counter-color', color)
+        counter.append(element('span', null, symbol), value)
+        stats.append(counter)
+        return value
+      })
+      person.append(sprite(agent.sprite, 'sprite'), bubble, element('span', 'tag', agent.name), deskRule, stats)
 
       const row = element('button', 'agent')
       row.type = 'button'
@@ -168,7 +188,7 @@ LIVE_SOURCE
         })
       }
 
-      this.people.set(agent.id, { button: person, bubble, rule: deskRule })
+      this.people.set(agent.id, { button: person, bubble, rule: deskRule, counters })
       this.agents.set(agent.id, { button: row, status, rule: rowRule })
       this.stage.append(person)
       this.nodes.crew.append(row)
@@ -177,7 +197,7 @@ LIVE_SOURCE
     renderAgent(agent) {
       const status = states[agent.state]
       const selected = agent.id === this.selected
-      const { button: person, bubble, rule: deskRule } = this.people.get(agent.id)
+      const { button: person, bubble, rule: deskRule, counters } = this.people.get(agent.id)
       const { button: row, status: label, rule: rowRule } = this.agents.get(agent.id)
       const running = agent.tasks.filter((task) => task.state === 'running')
       const ruleName = running[0]?.title || ''
@@ -191,17 +211,22 @@ LIVE_SOURCE
       person.style.setProperty('--z', String(Math.round(y)))
       const asks = agent.asks?.length || 0
       person.toggleAttribute('data-ask', asks > 0)
-      bubble.textContent = asks ? (agent.count > 1 ? agent.count + ' · ?' : '?')
-        : agent.count > 1 ? String(agent.count) : status.symbol
+      bubble.textContent = asks ? '?' : status.symbol
+      const counterLabels = taskCounters.map(({ key, label }, index) => {
+        const value = agent.totals[key]
+        counters[index].textContent = value ?? '—'
+        return label + ' ' + (value ?? '暂不可用')
+      })
       const statusText = status.label + (agent.count > 1 ? ' · ' + agent.count : '')
       const ruleNames = [...new Set(running.map((task) => task.title))]
       const description = [agent.name, statusText, ...ruleNames].join(' · ')
       for (const button of [person, row]) {
-        button.title = description
+        const accessibleLabel = button === person ? [description, ...counterLabels].join(' · ') : description
+        button.title = accessibleLabel
         button.dataset.state = agent.state
         button.classList.toggle('selected', selected)
         button.setAttribute('aria-pressed', String(selected))
-        button.setAttribute('aria-label', description)
+        button.setAttribute('aria-label', accessibleLabel)
         button.style.setProperty('--state', status.color)
       }
       label.textContent = statusText + (asks && agent.state !== 'waiting' ? ' · ?' : '')

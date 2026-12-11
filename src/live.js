@@ -51,7 +51,7 @@
       return {
         id: agent.id, name: agent.name || agent.id, role: agent.use || 'Agent',
         sprite: appearance.id, position: officePosition(index, data.agents.length), color: appearance.color,
-        asks, count, state, online: agent.online, seenAt: agent.seenAt,
+        asks, count, state, totals: agent.totals, online: agent.online, seenAt: agent.seenAt,
         tasks: [...active, ...recent],
       }
     })

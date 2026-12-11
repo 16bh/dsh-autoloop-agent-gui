@@ -14,6 +14,7 @@
   --amber: #ffd18a;
   --lavender: #d2aaff;
   --ice: #a8cce4;
+  --rose: #f4a8ad;
   font: 14px/1.5 Inter, system-ui, -apple-system, sans-serif;
   color: var(--ink);
   background: #151415;
@@ -107,6 +108,15 @@ h1 { font-size: clamp(20px, 2.55cqi, 32px); font-weight: 700; letter-spacing: -.
 .legend { display: inline-flex; gap: 12px; flex-wrap: wrap }
 .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--dot); flex: none }
 .legend .dot { margin-right: 5px; vertical-align: 1px }
+.task-counter { color: var(--counter-color); white-space: nowrap }
+.counter-legend { flex-basis: 100% }
+.person-stats {
+  position: absolute; top: calc(100% + 2px); left: 50%; transform: translateX(-50%); z-index: 2;
+  display: flex; gap: 4px; padding: 2px 4px; border-radius: 3px;
+  border: 1px solid var(--edge); background: var(--surface); pointer-events: none;
+  font: 650 10px/1 'SFMono-Regular', Consolas, monospace;
+}
+.person-stats .task-counter { display: inline-flex; gap: 1px }
 .inspector { padding: 0 13px; min-height: 100% }
 .crew-head { justify-content: space-between; gap: 5px; padding: 12px 0 8px; border-bottom: 1px solid var(--edge) }
 .crew-head span { font-size: 11px; color: var(--muted); font-family: 'SFMono-Regular', Consolas, monospace; white-space: nowrap }
@@ -225,6 +235,7 @@ h1 { font-size: clamp(20px, 2.55cqi, 32px); font-weight: 700; letter-spacing: -.
   max-width: clamp(37px, 10.5cqi, 110px); padding-inline: 4px;
 }
 .stage[data-hide-nameplates] .tag { visibility: hidden }
+.stage[data-crowded] .person-stats { top: calc(100% + 15px) }
 .stage[data-crowded] .desk-rule { max-width: clamp(72px, 18cqi, 144px) }
 .stage[data-crowded] .person:hover, .stage[data-crowded] .person:focus-visible { z-index: 101 }
 .stage[data-crowded] .bubble {
